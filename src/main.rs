@@ -149,12 +149,12 @@ async fn real_main() -> Result<()> {
                 #[cfg(target_os = "linux")]
                 bendershot::platform::linux::capture::remove_capture_pid_file();
 
+                copy_capture_to_clipboard(&cropped);
                 let timestamp_str = chrono::Local::now().format("%H:%M:%S").to_string();
                 if bendershot::ipc::try_send_capture(&cropped, capture::CaptureMode::Region, &timestamp_str).unwrap_or(false) {
                     println!("Screenshot de trecho enviado para o editor ativo (aba adicionada: {}).", timestamp_str);
                     return Ok(());
                 }
-                copy_capture_to_clipboard(&cropped);
 
                 #[cfg(target_os = "windows")]
                 {
@@ -184,12 +184,12 @@ async fn real_main() -> Result<()> {
             #[cfg(target_os = "linux")]
             bendershot::platform::linux::capture::remove_capture_pid_file();
 
+            copy_capture_to_clipboard(&image);
             let timestamp_str = chrono::Local::now().format("%H:%M:%S").to_string();
             if bendershot::ipc::try_send_capture(&image, capture::CaptureMode::Fullscreen, &timestamp_str).unwrap_or(false) {
                 println!("Screenshot de tela cheia enviado para o editor ativo (aba adicionada: {}).", timestamp_str);
                 return Ok(());
             }
-            copy_capture_to_clipboard(&image);
             open_editor_session(image, capture::CaptureMode::Fullscreen)?;
         }
         Commands::Window => {
@@ -197,12 +197,12 @@ async fn real_main() -> Result<()> {
             #[cfg(target_os = "linux")]
             bendershot::platform::linux::capture::remove_capture_pid_file();
 
+            copy_capture_to_clipboard(&image);
             let timestamp_str = chrono::Local::now().format("%H:%M:%S").to_string();
             if bendershot::ipc::try_send_capture(&image, capture::CaptureMode::Window, &timestamp_str).unwrap_or(false) {
                 println!("Screenshot de janela enviado para o editor ativo (aba adicionada: {}).", timestamp_str);
                 return Ok(());
             }
-            copy_capture_to_clipboard(&image);
             open_editor_session(image, capture::CaptureMode::Window)?;
         }
         Commands::Record => {
