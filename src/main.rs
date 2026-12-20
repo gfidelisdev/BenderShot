@@ -154,6 +154,7 @@ async fn real_main() -> Result<()> {
                     println!("Screenshot de trecho enviado para o editor ativo (aba adicionada: {}).", timestamp_str);
                     return Ok(());
                 }
+                copy_capture_to_clipboard(&cropped);
 
                 #[cfg(target_os = "windows")]
                 {
@@ -188,6 +189,7 @@ async fn real_main() -> Result<()> {
                 println!("Screenshot de tela cheia enviado para o editor ativo (aba adicionada: {}).", timestamp_str);
                 return Ok(());
             }
+            copy_capture_to_clipboard(&image);
             open_editor_session(image, capture::CaptureMode::Fullscreen)?;
         }
         Commands::Window => {
@@ -200,6 +202,7 @@ async fn real_main() -> Result<()> {
                 println!("Screenshot de janela enviado para o editor ativo (aba adicionada: {}).", timestamp_str);
                 return Ok(());
             }
+            copy_capture_to_clipboard(&image);
             open_editor_session(image, capture::CaptureMode::Window)?;
         }
         Commands::Record => {
@@ -281,6 +284,12 @@ async fn real_main() -> Result<()> {
     }
 
     Ok(())
+}
+
+fn copy_capture_to_clipboard(image: &image::RgbaImage) {
+    if let Err(e) = bendershot::export::Exporter::copy_to_clipboard(image) {
+        tracing::warn!("Failed to copy screenshot to clipboard: {:#}", e);
+    }
 }
 
 fn open_editor_session(image: image::RgbaImage, mode: capture::CaptureMode) -> Result<()> {

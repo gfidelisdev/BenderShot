@@ -1482,6 +1482,9 @@ impl eframe::App for EditorApp {
             if let Ok(img) = crate::capture::CaptureBackend::load_image_from_path(&payload.file_path) {
                 if payload.delete_file_after_load {
                     let _ = std::fs::remove_file(&payload.file_path);
+                    if let Err(e) = Exporter::copy_to_clipboard(&img) {
+                        tracing::warn!("Failed to copy incoming capture to clipboard: {:#}", e);
+                    }
                 }
                 self.add_new_tab(img, payload.mode, payload.timestamp_str);
                 ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
